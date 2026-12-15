@@ -50,14 +50,10 @@ app-root {
   border: 1px solid #6750b3;
   border-radius: 12px;
   background: linear-gradient(145deg, #342653, #201a38);
-  color: #e2d7ff;
-  font-size: 21px;
-  font-weight: 750;
-  letter-spacing: -3px;
-  padding-right: 3px;
+  overflow: hidden;
 }
 
-.brand-mark span { color: #bb9dff; }
+.brand-mark img { width: 27px; height: 27px; object-fit: contain; }
 .brand-name { font-size: 14px; font-weight: 700; letter-spacing: -.3px; }
 .brand-name span { display: block; margin-top: 3px; color: #777e96; font-size: 8px; font-weight: 600; letter-spacing: 1.45px; }
 .sidebar-label { padding: 0 11px; margin-bottom: 9px; color: #666d82; font-size: 9px; font-weight: 700; letter-spacing: 1.3px; }
@@ -244,8 +240,7 @@ app-root {
 }
 
 .app-shell[data-theme="light"] .sidebar { background: #fff; border-color: #e2e5ed; }
-.app-shell[data-theme="light"] .brand-mark { border-color: #c9b9ed; background: linear-gradient(145deg, #f0eaff, #e7e1f5); color: #5e468f; }
-.app-shell[data-theme="light"] .brand-mark span { color: #815ec6; }
+.app-shell[data-theme="light"] .brand-mark { border-color: #c9b9ed; background: linear-gradient(145deg, #f0eaff, #e7e1f5); }
 .app-shell[data-theme="light"] .brand-name span,
 .app-shell[data-theme="light"] .sidebar-label,
 .app-shell[data-theme="light"] .tools-label span,
