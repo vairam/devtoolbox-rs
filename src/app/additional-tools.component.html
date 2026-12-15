@@ -1,0 +1,480 @@
+<section class="page-content tool-page additional-tool-page">
+  <div class="tool-heading">
+    <div class="tool-heading-icon additional-heading-icon">{{ activeInfo()?.symbol }}</div>
+    <div>
+      <div class="eyebrow"><span class="eyebrow-line"></span> {{ category().toUpperCase() }}</div>
+      <h1>{{ title() }}</h1>
+      <p>{{ activeInfo()?.description }}</p>
+    </div>
+  </div>
+
+  @switch (toolId()) {
+    @case ("xml") {
+      <div class="editor-toolbar">
+        <div class="mode-tabs" role="group" aria-label="XML output mode">
+          <button type="button" [class.selected]="xmlMode() === 'pretty'" (click)="xmlMode.set('pretty')">Pretty print</button>
+          <button type="button" [class.selected]="xmlMode() === 'minify'" (click)="xmlMode.set('minify')">Minify</button>
+        </div>
+        <button class="btn btn-primary action-button" type="button" (click)="formatXml()">Format XML</button>
+      </div>
+      <div class="editor-grid">
+        <section class="editor-panel">
+          <div class="panel-heading"><span><i class="panel-dot input-dot"></i> INPUT XML</span><button class="text-button" type="button" (click)="xmlInput.set(''); xmlOutput.set(''); xmlError.set('')">Clear</button></div>
+          <textarea class="code-area" aria-label="XML input" placeholder="Paste XML here..." spellcheck="false" [value]="xmlInput()" (input)="updateXmlInput(xmlEditor.value)" #xmlEditor></textarea>
+          <div class="panel-foot"><span>XML</span><span>{{ xmlInput().length }} characters</span></div>
+        </section>
+        <section class="editor-panel">
+          <div class="panel-heading"><span><i class="panel-dot output-dot"></i> OUTPUT</span><button class="text-button" type="button" [disabled]="!xmlOutput()" (click)="copyText(xmlOutput())">Copy</button></div>
+          <pre class="code-area output-area">{{ xmlOutput() || "Formatted XML will appear here..." }}</pre>
+          <div class="panel-foot"><span>{{ xmlMode() === "pretty" ? "FORMATTED XML" : "MINIFIED XML" }}</span><span>{{ xmlOutput().length }} characters</span></div>
+        </section>
+      </div>
+      @if (xmlError()) { <div class="alert tool-alert" role="alert"><span>!</span>{{ xmlError() }}</div> }
+    }
+
+    @case ("json-xml") {
+      <div class="editor-toolbar">
+        <div class="conversion-note">Objects use <code>property</code> elements, arrays use <code>item</code> elements, and type attributes preserve JSON value types.</div>
+        <button class="btn btn-primary action-button" type="button" (click)="convertJsonToXml()">Convert to XML</button>
+      </div>
+      <div class="editor-grid">
+        <section class="editor-panel">
+          <div class="panel-heading"><span><i class="panel-dot input-dot"></i> INPUT JSON</span><button class="text-button" type="button" (click)="jsonXmlInput.set(''); jsonXmlOutput.set(''); jsonXmlError.set('')">Clear</button></div>
+          <textarea class="code-area" aria-label="JSON to XML input" placeholder="Paste any JSON value..." spellcheck="false" [value]="jsonXmlInput()" (input)="updateJsonXmlInput(jsonXmlEditor.value)" #jsonXmlEditor></textarea>
+          <div class="panel-foot"><span>JSON</span><span>{{ jsonXmlInput().length }} characters</span></div>
+        </section>
+        <section class="editor-panel">
+          <div class="panel-heading"><span><i class="panel-dot output-dot"></i> OUTPUT XML</span><button class="text-button" type="button" [disabled]="!jsonXmlOutput()" (click)="copyText(jsonXmlOutput())">Copy</button></div>
+          <pre class="code-area output-area">{{ jsonXmlOutput() || "Converted XML will appear here..." }}</pre>
+          <div class="panel-foot"><span>XML</span><span>{{ jsonXmlOutput().length }} characters</span></div>
+        </section>
+      </div>
+      @if (jsonXmlError()) { <div class="alert tool-alert" role="alert"><span>!</span>{{ jsonXmlError() }}</div> }
+    }
+
+    @case ("json-csv") {
+      <div class="editor-toolbar">
+        <div class="mode-tabs" role="group" aria-label="Conversion direction">
+          <button type="button" [class.selected]="csvMode() === 'json-to-csv'" (click)="setCsvMode('json-to-csv')">JSON to CSV</button>
+          <button type="button" [class.selected]="csvMode() === 'csv-to-json'" (click)="setCsvMode('csv-to-json')">CSV to JSON</button>
+        </div>
+        <button class="btn btn-primary action-button" type="button" (click)="convertJsonCsv()">Convert</button>
+      </div>
+      <div class="editor-grid">
+        <section class="editor-panel">
+          <div class="panel-heading"><span><i class="panel-dot input-dot"></i> {{ csvMode() === "json-to-csv" ? "INPUT JSON" : "INPUT CSV" }}</span><button class="text-button" type="button" (click)="csvInput.set(''); csvOutput.set(''); csvError.set('')">Clear</button></div>
+          <textarea class="code-area" aria-label="Conversion input" [placeholder]="csvMode() === 'json-to-csv' ? 'Paste a JSON array...' : 'Paste CSV with a header row...'" spellcheck="false" [value]="csvInput()" (input)="updateCsvInput(csvEditor.value)" #csvEditor></textarea>
+          <div class="panel-foot"><span>{{ csvMode() === "json-to-csv" ? "JSON ARRAY" : "CSV WITH HEADERS" }}</span><span>{{ csvInput().length }} characters</span></div>
+        </section>
+        <section class="editor-panel">
+          <div class="panel-heading"><span><i class="panel-dot output-dot"></i> OUTPUT</span><button class="text-button" type="button" [disabled]="!csvOutput()" (click)="copyText(csvOutput())">Copy</button></div>
+          <pre class="code-area output-area">{{ csvOutput() || "Converted data will appear here..." }}</pre>
+          <div class="panel-foot"><span>{{ csvMode() === "json-to-csv" ? "CSV" : "JSON ARRAY" }}</span><span>{{ csvOutput().length }} characters</span></div>
+        </section>
+      </div>
+      <div class="converter-actions"><button class="btn swap-button" type="button" (click)="swapCsvDirection()">⇄ Swap direction</button></div>
+      @if (csvError()) { <div class="alert tool-alert" role="alert"><span>!</span>{{ csvError() }}</div> }
+    }
+
+    @case ("jwt-analyzer") {
+      <div class="single-editor">
+        <label class="field-label" for="jwt-analyzer-input">JWT TOKEN</label>
+        <textarea id="jwt-analyzer-input" class="code-area single-code-area" aria-label="JWT token" placeholder="Paste a JWT token..." spellcheck="false" [value]="jwtInput()" (input)="jwtInput.set(jwtInputField.value)" #jwtInputField></textarea>
+      </div>
+      @if (jwtData().error) {
+        <div class="alert tool-alert" role="alert"><span>!</span>{{ jwtData().error }}</div>
+      } @else if (jwtInput().trim()) {
+        <div class="jwt-summary">
+          <span class="jwt-state" [class.jwt-expired]="jwtData().expired === true">
+            {{ jwtData().expired === null ? "Expiration not provided" : jwtData().expired ? "Expired" : "Not expired" }}
+          </span>
+          <span class="jwt-note">Decoded locally. Signature is not verified.</span>
+        </div>
+        @if (jwtData().metadata.length) {
+          <div class="jwt-metadata">
+            @for (claim of jwtData().metadata; track claim.label) {
+              <div><small>{{ claim.label }}</small><strong>{{ claim.value }}</strong></div>
+            }
+          </div>
+        }
+        <div class="jwt-grid">
+          <section class="editor-panel"><div class="panel-heading"><span>HEADER</span><button class="text-button" type="button" (click)="copyText(formatJson(jwtData().header))">Copy</button></div><pre class="jwt-json">{{ formatJson(jwtData().header) }}</pre></section>
+          <section class="editor-panel"><div class="panel-heading"><span>PAYLOAD / CLAIMS</span><button class="text-button" type="button" (click)="copyText(formatJson(jwtData().payload))">Copy</button></div><pre class="jwt-json">{{ formatJson(jwtData().payload) }}</pre></section>
+        </div>
+        <section class="editor-panel signature-panel"><div class="panel-heading"><span>SIGNATURE (UNVERIFIED)</span><button class="text-button" type="button" (click)="copyText(jwtData().signature)">Copy</button></div><pre class="signature-value">{{ jwtData().signature }}</pre></section>
+      }
+    }
+
+    @case ("jwt-debugger") {
+      <div class="editor-grid">
+        <section class="editor-panel">
+          <div class="panel-heading"><span><i class="panel-dot input-dot"></i> JWT INPUT</span><button class="text-button" type="button" (click)="jwtInput.set('')">Clear</button></div>
+          <textarea class="code-area" aria-label="JWT debugger input" placeholder="Paste a JWT token..." spellcheck="false" [value]="jwtInput()" (input)="jwtInput.set(jwtDebugInput.value)" #jwtDebugInput></textarea>
+          <div class="panel-foot"><span>JWT</span><span>{{ jwtInput().length }} characters</span></div>
+        </section>
+        <section class="editor-panel">
+          <div class="panel-heading"><span>DECODED SECTIONS</span><span class="jwt-unverified">UNVERIFIED</span></div>
+          @if (jwtData().error) {
+            <div class="jwt-error" role="alert">{{ jwtData().error }}</div>
+          } @else if (!jwtInput().trim()) {
+            <div class="jwt-placeholder">Decoded header, payload, and signature appear here.</div>
+          } @else {
+            <div class="jwt-debug-results">
+              <strong>HEADER</strong><pre>{{ formatJson(jwtData().header) }}</pre>
+              <strong>PAYLOAD</strong><pre>{{ formatJson(jwtData().payload) }}</pre>
+              <strong>SIGNATURE</strong><pre class="signature-value">{{ jwtData().signature }}</pre>
+            </div>
+          }
+        </section>
+      </div>
+      <div class="tool-hint"><span>i</span> This tool decodes token contents; it does not validate signatures or trust claims.</div>
+    }
+
+    @case ("timestamp") {
+      <div class="timestamp-grid">
+        <section class="number-card">
+          <div class="number-card-head"><div><span class="section-kicker">UNIX TIMESTAMP</span><h2>Timestamp to date</h2></div></div>
+          <label class="field-label" for="timestamp-value">SECONDS OR MILLISECONDS</label>
+          <div class="inline-field"><input id="timestamp-value" class="text-input" type="text" inputmode="decimal" placeholder="e.g. 1700000000" [value]="timestampInput()" (input)="updateTimestampInput(timestampField.value)" #timestampField /><span class="field-tag">{{ timestampInput().trim().length > 11 ? "MS" : "S" }}</span></div>
+          @if (timestampDate(); as date) {
+            <div class="timestamp-results">
+              <div><small>UTC</small><strong>{{ date.toISOString() }}</strong></div>
+              <div><small>LOCAL TIME</small><strong>{{ date.toLocaleString() }}</strong></div>
+            </div>
+          } @else if (timestampInput()) {
+            <div class="inline-error">Enter a valid timestamp.</div>
+          }
+        </section>
+        <section class="number-card">
+          <div class="number-card-head"><div><span class="section-kicker">DATE &amp; TIME</span><h2>Date to timestamp</h2></div></div>
+          <label class="field-label" for="date-value">LOCAL DATE AND TIME</label>
+          <input id="date-value" class="text-input datetime-input" type="datetime-local" [value]="dateInput()" (input)="updateDateInput(dateField.value)" #dateField />
+          <button class="btn btn-primary action-button timestamp-action" type="button" (click)="convertDateToTimestamp()">Convert date</button>
+          @if (dateOutput(); as result) {
+            <div class="timestamp-results compact-results"><div><small>SECONDS</small><strong>{{ result.seconds }}</strong></div><div><small>MILLISECONDS</small><strong>{{ result.milliseconds }}</strong></div></div>
+          }
+        </section>
+      </div>
+      @if (timestampError()) { <div class="alert tool-alert" role="alert"><span>!</span>{{ timestampError() }}</div> }
+    }
+
+    @case ("text-transform") {
+      <div class="text-tool-grid">
+        <section class="editor-panel">
+          <div class="panel-heading"><span><i class="panel-dot input-dot"></i> INPUT TEXT</span><button class="text-button" type="button" (click)="textInput.set('')">Clear</button></div>
+          <textarea class="code-area" aria-label="Text input" placeholder="Type or paste text..." [value]="textInput()" (input)="textInput.set(textField.value)" #textField></textarea>
+          <div class="panel-foot"><span>TEXT</span><span>{{ textInput().length }} characters</span></div>
+        </section>
+        <section class="editor-panel">
+          <div class="panel-heading"><span><i class="panel-dot output-dot"></i> TRANSFORMED</span><button class="text-button" type="button" [disabled]="!textOutput()" (click)="copyText(textOutput())">Copy</button></div>
+          <pre class="code-area output-area">{{ textOutput() || "Transformed text appears here..." }}</pre>
+          <div class="panel-foot"><span>{{ textOperation() }}</span><span>{{ textOutput().length }} characters</span></div>
+        </section>
+      </div>
+      <div class="transform-actions">
+        @for (operation of textOperations; track operation) {
+          <button type="button" class="transform-button" [class.selected]="textOperation() === operation" (click)="textOperation.set(operation)">{{ operation }}</button>
+        }
+      </div>
+      @if (textError()) { <div class="alert tool-alert" role="alert"><span>!</span>{{ textError() }}</div> }
+    }
+
+    @case ("hash") {
+      <section class="number-card hash-card">
+        <div class="number-card-head"><div><span class="section-kicker">LOCAL HASHING</span><h2>Hash text input</h2></div><span class="live-indicator"><i></i> OFFLINE</span></div>
+        <label class="field-label" for="hash-input">TEXT TO HASH</label>
+        <textarea id="hash-input" class="hash-input" placeholder="Enter text to hash..." [value]="hashInput()" (input)="updateHashInput(hashField.value)" #hashField></textarea>
+        <div class="hash-actions">
+          <label class="field-label" for="hash-algorithm">ALGORITHM</label>
+          <select id="hash-algorithm" class="text-input" [value]="hashAlgorithm()" (change)="setHashAlgorithm(hashSelect.value)" #hashSelect>
+            <option>MD5</option><option>SHA-1</option><option>SHA-256</option><option>SHA-512</option>
+          </select>
+          <button class="btn btn-primary action-button" type="button" [disabled]="hashBusy()" (click)="generateHash()">{{ hashBusy() ? "Generating…" : "Generate hash" }}</button>
+        </div>
+        @if (hashOutput()) {
+          <div class="hash-output"><code>{{ hashOutput() }}</code><button class="text-button" type="button" (click)="copyText(hashOutput())">Copy</button></div>
+        }
+        @if (hashError()) { <div class="alert tool-alert" role="alert"><span>!</span>{{ hashError() }}</div> }
+        <div class="tool-hint"><span>i</span> MD5 and SHA-1 are legacy hashes; do not use them for password storage or security decisions.</div>
+      </section>
+    }
+
+    @case ("color") {
+      <section class="number-card color-card">
+        <div class="color-preview" [style.background]="colorFormats()?.preview ?? 'transparent'"></div>
+        <div class="color-controls">
+          <label class="field-label" for="hex-color">HEX COLOR</label>
+          <div class="color-input-row">
+            <input id="hex-color" class="text-input" type="text" aria-label="Hex color input" [value]="colorInput()" (input)="updateColor(hexField.value)" #hexField />
+            <input class="color-picker" type="color" aria-label="Choose a color" [value]="colorFormats()?.hex ?? '#7C5CFC'" (input)="setColorFromPicker(picker.value)" #picker />
+          </div>
+          <label class="field-label" for="color-alpha">ALPHA <span>{{ colorAlpha() }}</span></label>
+          <input id="color-alpha" class="alpha-slider" type="range" min="0" max="1" step="0.01" [value]="colorAlpha()" (input)="setColorAlpha(alpha.value)" #alpha />
+        </div>
+      </section>
+      @if (colorError()) { <div class="alert tool-alert" role="alert"><span>!</span>{{ colorError() }}</div> }
+      @if (colorFormats(); as color) {
+        <div class="format-grid">
+          @for (format of colorFormatEntries(color); track format.label) {
+            <button type="button" class="format-output" (click)="copyText(format.value)">
+              <span>{{ format.label }}</span><code>{{ format.value }}</code><small>Copy</small>
+            </button>
+          }
+        </div>
+      }
+    }
+
+    @case ("guid") {
+      <section class="number-card generator-card">
+        <div class="number-card-head"><div><span class="section-kicker">CRYPTOGRAPHIC RANDOMNESS</span><h2>Generate a UUID</h2></div></div>
+        <p class="generator-copy">Generate a version 4 random UUID or a version 7 time-ordered UUID in common .NET formats.</p>
+        <div class="lorem-controls">
+          <div>
+            <label class="field-label" for="guid-version">UUID VERSION</label>
+            <select id="guid-version" class="text-input" [value]="guidVersion()" (change)="setGuidVersion(guidVersionSelect.value)" #guidVersionSelect>
+              <option value="4">Version 4 — random</option>
+              <option value="7">Version 7 — time-ordered</option>
+            </select>
+          </div>
+          <button class="btn btn-primary action-button" type="button" (click)="generateGuid()">Generate UUID v{{ guidVersion() }}</button>
+        </div>
+        @if (guidError()) { <div class="alert tool-alert" role="alert"><span>!</span>{{ guidError() }}</div> }
+        @if (guidFormats(); as formats) {
+          <div class="generated-formats">
+            @for (format of guidFormatEntries(formats); track format.label) {
+              <button type="button" class="generated-format" (click)="copyText(format.value)">
+                <span>{{ format.label }}</span><code>{{ format.value }}</code><small>Copy</small>
+              </button>
+            }
+          </div>
+          <button class="btn swap-button" type="button" (click)="copyText(guidAll(formats))">Copy all formats</button>
+        }
+      </section>
+    }
+
+    @case ("lorem") {
+      <section class="number-card generator-card">
+        <div class="number-card-head"><div><span class="section-kicker">PLACEHOLDER CONTENT</span><h2>Generate paragraphs</h2></div></div>
+        <div class="lorem-controls">
+          <label class="field-label" for="lorem-length">LENGTH</label>
+          <select id="lorem-length" class="text-input" [value]="loremLength()" (change)="loremLength.set(lengthSelect.value)" #lengthSelect>
+            <option value="short">Short — 1 paragraph</option><option value="medium">Medium — 3 paragraphs</option><option value="long">Long — 5 paragraphs</option><option value="very-long">Very long — 10 paragraphs</option><option value="custom">Custom</option>
+          </select>
+          @if (loremLength() === "custom") {
+            <label class="field-label" for="lorem-count">PARAGRAPHS</label>
+            <input id="lorem-count" class="text-input count-input" type="number" min="1" max="50" [value]="loremCount()" (input)="setLoremCount(countInput.value)" #countInput />
+          }
+          <button class="btn btn-primary action-button" type="button" (click)="generateLorem()">Generate text</button>
+        </div>
+        @if (loremOutput()) {
+          <pre class="lorem-output">{{ loremOutput() }}</pre>
+          <button class="btn swap-button" type="button" (click)="copyText(loremOutput())">Copy text</button>
+        }
+      </section>
+    }
+
+    @case ("url-parser") {
+      <section class="number-card url-card">
+        <label class="field-label" for="url-input">URL TO PARSE</label>
+        <input id="url-input" class="text-input" type="url" placeholder="https://example.com/path?key=value#section" [value]="urlInput()" (input)="urlInput.set(urlField.value)" #urlField />
+      </section>
+      @if (urlResult().error) { <div class="alert tool-alert" role="alert"><span>!</span>{{ urlResult().error }}</div> }
+      @if (urlResult().parts.length) {
+        <div class="url-results">
+          <section class="number-card"><div class="number-card-head"><div><span class="section-kicker">BREAKDOWN</span><h2>URL components</h2></div></div>
+            @for (part of urlResult().parts; track part.label) {
+              <div class="url-part"><span>{{ part.label }}</span><code>{{ part.value }}</code><button class="text-button" type="button" (click)="copyText(part.value)">Copy</button></div>
+            }
+          </section>
+          <section class="number-card"><div class="number-card-head"><div><span class="section-kicker">SEARCH PARAMETERS</span><h2>Query values</h2></div></div>
+            @for (param of urlResult().query; track $index) { <div class="url-part"><code>{{ param.key }}</code><code>{{ param.value }}</code><button class="text-button" type="button" (click)="copyText(param.value)">Copy</button></div> }
+            @if (!urlResult().query.length) { <p class="empty-note">No query parameters in this URL.</p> }
+          </section>
+        </div>
+      }
+    }
+
+    @case ("regex") {
+      <section class="number-card regex-card">
+        <label class="field-label" for="regex-pattern">REGULAR EXPRESSION</label>
+        <div class="regex-pattern-row"><span>/</span><input id="regex-pattern" type="text" placeholder="Enter a pattern, e.g. \b\w+@\w+\.\w+\b" [value]="regexPattern()" (input)="regexPattern.set(patternField.value)" #patternField /><span>/g</span></div>
+        <div class="regex-options">
+          <label><input type="checkbox" [checked]="regexCaseInsensitive()" (change)="regexCaseInsensitive.set(caseBox.checked)" #caseBox /> Case insensitive</label>
+          <label><input type="checkbox" [checked]="regexMultiline()" (change)="regexMultiline.set(multilineBox.checked)" #multilineBox /> Multiline</label>
+          <label><input type="checkbox" [checked]="regexDotAll()" (change)="regexDotAll.set(dotallBox.checked)" #dotallBox /> Dot matches newline</label>
+        </div>
+        <label class="field-label" for="regex-text">TEST TEXT</label>
+        <textarea id="regex-text" class="hash-input regex-text-input" placeholder="Enter text to test..." [value]="regexText()" (input)="regexText.set(regexTextArea.value)" #regexTextArea></textarea>
+      </section>
+      @if (regexResult().error) { <div class="alert tool-alert" role="alert"><span>!</span>{{ regexResult().error }}</div> }
+      <section class="number-card regex-results">
+        <div class="number-card-head"><div><span class="section-kicker">MATCH RESULTS</span><h2>{{ regexResult().matches.length }} matches</h2></div></div>
+        <div class="highlighted-text">
+          @for (segment of regexResult().segments; track $index) {
+            @if (segment.match) { <mark>{{ segment.text }}</mark> } @else { <span>{{ segment.text }}</span> }
+          }
+          @if (!regexResult().segments.length) { <span class="empty-note">Matches will appear here.</span> }
+        </div>
+        @for (match of regexResult().matches; track $index) {
+          <div class="match-row"><code>{{ match.text }}</code><span>Position {{ match.index }}</span>
+            @for (capture of match.captures; track $index) { <small>Group {{ $index + 1 }}: {{ capture || "(empty)" }}</small> }
+          </div>
+        }
+      </section>
+    }
+
+    @case ("cron") {
+      <section class="number-card cron-card">
+        <label class="field-label" for="cron-input">FIVE-FIELD CRON EXPRESSION</label>
+        <input id="cron-input" class="text-input cron-input" placeholder="*/15 * * * *" [value]="cronInput()" (input)="cronInput.set(cronField.value)" #cronField />
+        <div class="cron-examples">
+          <button class="transform-button" type="button" (click)="useCronExample('0 0 * * *')">Daily</button>
+          <button class="transform-button" type="button" (click)="useCronExample('*/15 * * * *')">Every 15 min</button>
+          <button class="transform-button" type="button" (click)="useCronExample('0 9 * * 1-5')">Weekdays 9AM</button>
+          <button class="transform-button" type="button" (click)="useCronExample('0 0 1 * *')">Monthly</button>
+        </div>
+      </section>
+      @if (cronResult().error) { <div class="alert tool-alert" role="alert"><span>!</span>{{ cronResult().error }}</div> }
+      @if (cronResult().fields.length) {
+        <div class="cron-field-grid">
+          @for (field of cronResult().fields; track field.label) {
+            <div class="cron-field"><span>{{ field.label }}</span><code>{{ field.expression }}</code><small>{{ field.explanation }}</small></div>
+          }
+        </div>
+        <div class="number-tip"><span>i</span><div><strong>Schedule summary</strong><p>{{ cronResult().description }}</p></div></div>
+        <section class="number-card next-runs"><div class="number-card-head"><div><span class="section-kicker">ESTIMATED LOCAL TIMES</span><h2>Next scheduled runs</h2></div></div>
+          @for (run of cronResult().nextRuns; track $index; let index = $index) { <div class="run-row"><span>{{ index + 1 }}</span><time>{{ run }}</time></div> }
+          @if (!cronResult().nextRuns.length) { <p class="empty-note">No run found within the next year.</p> }
+        </section>
+      }
+    }
+
+    @case ("encoding") {
+      <section class="number-card encoding-card">
+        <div class="encoding-drop" (dragover)="$event.preventDefault()" (drop)="detectEncodingDrop($event)">
+          <span class="encoding-file-icon">⇧</span>
+          <strong>Choose a file to analyze</strong>
+          <p>Drop a file here or choose one. Files are read locally.</p>
+          <label class="btn btn-primary action-button file-select-button" [attr.for]="encodingInputId">Select file</label>
+          <input class="visually-hidden-file" type="file" [id]="encodingInputId" (change)="detectEncoding(fileInput.files?.[0])" #fileInput />
+        </div>
+      </section>
+      @if (encodingError()) { <div class="alert tool-alert" role="alert"><span>!</span>{{ encodingError() }}</div> }
+      @if (encodingResult(); as result) {
+        <div class="encoding-result-grid">
+          <section class="number-card encoding-main-result">
+            <span class="section-kicker">DETECTED ENCODING</span>
+            <div class="encoding-name-row"><h2>{{ result.name }}</h2><button class="text-button" type="button" (click)="copyText(result.name)">Copy</button></div>
+            <div class="confidence" [class.confidence-low]="result.confidence === 'Low'"><span></span>{{ result.confidence }} confidence</div>
+            <p>{{ result.analysis }}</p>
+          </section>
+          <section class="number-card encoding-metadata">
+            <div><small>FILE SIZE</small><strong>{{ formatFileSize(result.size) }} ({{ result.size }} bytes)</strong></div>
+            <div><small>BOM</small><strong>{{ formatBom(result.bom) }}</strong></div>
+            <div><small>BOM BYTES</small><strong>{{ result.bom === "No" ? "—" : result.bom }}</strong></div>
+            <div><small>CODE PAGE</small><strong>{{ result.codepage ?? "N/A" }}</strong></div>
+            <div><small>FILE</small><strong>{{ result.path }}</strong></div>
+            <div><small>MODIFIED</small><strong>{{ result.modified }}</strong></div>
+            <div><small>TYPE</small><strong>{{ result.binary ? "Binary file" : "Text file" }}</strong></div>
+            <div><small>RECOMMENDATION</small><strong>{{ result.recommendation }}</strong></div>
+          </section>
+        </div>
+      }
+    }
+
+    @case ("windows-cleaner") {
+      <section class="number-card cleaner-panel">
+        <div class="cleaner-panel-heading">
+          <div><span class="section-kicker">LOCAL SYSTEM MAINTENANCE</span><h2>Temporary files and caches</h2></div>
+          <button class="btn btn-primary action-button" type="button" [disabled]="cleanerScanning()" (click)="scanCleaner()">
+            {{ cleanerScanning() ? "Scanning…" : "Scan locations" }}
+          </button>
+        </div>
+        <p class="cleaner-intro">Review discovered files and choose exactly what to remove. A scan never deletes anything.</p>
+        <details class="cleaner-settings">
+          <summary>Scan location settings</summary>
+          <div class="cleaner-options">
+            <label><input type="checkbox" [checked]="cleanerOptions().user_temp" (change)="setCleanerOption('user_temp', userTemp.checked)" #userTemp /> User temporary files</label>
+            <label><input type="checkbox" [checked]="cleanerOptions().system_temp" (change)="setCleanerOption('system_temp', systemTemp.checked)" #systemTemp /> Windows temporary files</label>
+            <label><input type="checkbox" [checked]="cleanerOptions().prefetch" (change)="setCleanerOption('prefetch', prefetch.checked)" #prefetch /> Prefetch files</label>
+            <label><input type="checkbox" [checked]="cleanerOptions().browser_cache" (change)="setCleanerOption('browser_cache', browserCache.checked)" #browserCache /> Browser caches (Chrome, Edge, Firefox)</label>
+            <label><input type="checkbox" [checked]="cleanerOptions().user_cache" (change)="setCleanerOption('user_cache', userCache.checked)" #userCache /> macOS user caches</label>
+            <label><input type="checkbox" [checked]="cleanerOptions().recycle_bin" (change)="setCleanerOption('recycle_bin', recycleBin.checked)" #recycleBin /> Recycle Bin metadata <span class="option-note">Off by default</span></label>
+          </div>
+        </details>
+        <div class="cleaner-safety"><span>✓</span> Only scanned files under approved temporary/cache roots are eligible. Recycle Bin metadata is opt-in.</div>
+      </section>
+
+      @if (cleanerError()) { <div class="alert tool-alert" role="alert"><span>!</span>{{ cleanerError() }}</div> }
+      @if (cleanerSummary(); as summary) {
+        <div class="cleaner-result-banner" role="status">
+          <strong>{{ summary.deleted_ids.length }} file(s) removed</strong>
+          <span>{{ summary.failures.length }} could not be removed</span>
+        </div>
+      }
+      @if (cleanerScanFailures().length) {
+        <details class="cleaner-failures">
+          <summary>{{ cleanerScanFailures().length }} scan warning(s)</summary>
+          @for (failure of cleanerScanFailures(); track $index) {
+            <div><strong>{{ failure.category }}</strong><code>{{ failure.path }}</code><span>{{ failure.message }}</span></div>
+          }
+        </details>
+      }
+      @if (cleanerItems().length) {
+        <section class="number-card cleaner-results">
+          <div class="cleaner-stats">
+            <div><span class="section-kicker">FOUND</span><strong>{{ cleanerItems().length }} <small>files</small></strong></div>
+            <div><span class="section-kicker">TOTAL SIZE</span><strong>{{ formatFileSize(cleanerTotalBytes()) }}</strong></div>
+            <div><span class="section-kicker">SELECTED</span><strong>{{ cleanerSelectedCount() }} <small>files · {{ formatFileSize(cleanerSelectedBytes()) }}</small></strong></div>
+          </div>
+          <div class="cleaner-grid-actions">
+            <div><button class="text-button" type="button" (click)="toggleAllCleanerItems()">{{ allCleanerItemsSelected() ? "Deselect all" : "Select all" }}</button></div>
+            <button class="btn cleaner-delete-button" type="button" [disabled]="cleanerSelectedCount() === 0 || cleanerDeleting()" (click)="openCleanerConfirmation()">
+              {{ cleanerDeleting() ? "Cleaning…" : "Clean selected" }}
+            </button>
+          </div>
+          <div class="cleaner-table-wrap">
+            <table class="cleaner-table">
+              <thead><tr>
+                <th aria-label="Select"><span class="sr-only">Select</span></th>
+                <th><button type="button" (click)="sortCleanerBy('category')">Category ↕</button></th>
+                <th><button type="button" (click)="sortCleanerBy('path')">Path ↕</button></th>
+                <th><button type="button" (click)="sortCleanerBy('size')">Size ↕</button></th>
+                <th><button type="button" (click)="sortCleanerBy('status')">Status ↕</button></th>
+              </tr></thead>
+              <tbody>
+                @for (item of sortedCleanerItems(); track item.id) {
+                  <tr>
+                    <td><input type="checkbox" [attr.aria-label]="'Select ' + item.path" [checked]="cleanerSelectedIds().has(item.id)" [disabled]="item.status !== 'ready'" (change)="toggleCleanerItem(item.id, cleanerCheck.checked)" #cleanerCheck /></td>
+                    <td><span class="category-pill">{{ formatCleanerCategory(item.category) }}</span></td>
+                    <td class="cleaner-path" [title]="item.path">{{ item.path }}</td>
+                    <td>{{ formatFileSize(item.size_bytes) }}</td>
+                    <td><span class="cleaner-status" [class.cleaner-status-skipped]="formatCleanerStatus(item) !== 'Ready'">{{ formatCleanerStatus(item) }}</span></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      } @else if (!cleanerScanning() && !cleanerError() && !cleanerHasScanned()) {
+        <div class="cleaner-empty">Choose locations, then scan to review eligible files.</div>
+      } @else if (!cleanerScanning() && cleanerItems().length === 0 && !cleanerError() && !cleanerSummary()?.deleted_ids.length) {
+        <div class="cleaner-empty">No eligible files were found in the selected locations.</div>
+      }
+
+      @if (cleanerConfirmOpen()) {
+        <div class="confirm-overlay">
+          <section class="cleaner-confirm" role="dialog" aria-modal="true" aria-labelledby="cleaner-confirm-title">
+            <span class="confirm-icon">!</span>
+            <h2 id="cleaner-confirm-title">Confirm cleanup</h2>
+            <p>You are about to remove <strong>{{ cleanerSelectedCount() }} file(s)</strong> ({{ formatFileSize(cleanerSelectedBytes()) }}). Only the selected scanned files will be deleted.</p>
+            <div><button class="btn swap-button" type="button" [disabled]="cleanerDeleting()" (click)="cleanerConfirmOpen.set(false)">Cancel</button><button class="btn cleaner-delete-button" type="button" [disabled]="cleanerDeleting()" (click)="confirmCleanerCleanup()">{{ cleanerDeleting() ? "Cleaning…" : "Delete selected files" }}</button></div>
+          </section>
+        </div>
+      }
+    }
+  }
+
+  @if (clipboardMessage()) { <div class="copy-feedback" role="status">{{ clipboardMessage() }}</div> }
+  <div class="tool-hint"><span>i</span> Processing stays on this device.</div>
+</section>

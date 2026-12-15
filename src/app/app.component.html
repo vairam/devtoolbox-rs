@@ -1,0 +1,250 @@
+<div class="app-shell" [attr.data-theme]="theme()" [style.color-scheme]="theme()">
+  <aside class="sidebar">
+    <button class="brand" type="button" (click)="selectTool('overview')" aria-label="Go to overview">
+      <span class="brand-mark">d<span>.</span></span>
+      <span class="brand-name">devtoolbox<span>LOCAL TOOLKIT</span></span>
+    </button>
+
+    <div class="sidebar-label">WORKSPACE</div>
+    <button
+      class="nav-link"
+      [class.active]="activeTool() === 'overview'"
+      (click)="selectTool('overview')"
+      type="button"
+    >
+      <span class="nav-icon">⌂</span> Overview
+    </button>
+
+    <div class="sidebar-label tools-label">YOUR TOOLS <span>{{ tools.length }}</span></div>
+    <label class="tool-search">
+      <span aria-hidden="true">⌕</span>
+      <input
+        type="search"
+        placeholder="Find a tool"
+        aria-label="Find a tool"
+        [value]="searchTerm()"
+        (input)="searchTerm.set(searchInput.value)"
+        #searchInput
+      />
+      <kbd>/</kbd>
+    </label>
+
+    <nav class="tool-nav" aria-label="Developer tools">
+      @for (tool of filteredTools(); track tool.id) {
+        <button
+          class="nav-link tool-link"
+          [class.active]="activeTool() === tool.id"
+          (click)="selectTool(tool.id)"
+          type="button"
+        >
+          <span class="nav-icon tool-symbol">{{ tool.symbol }}</span>
+          <span class="nav-copy">
+            <span>{{ tool.title }}</span>
+            <small>{{ tool.category }}</small>
+          </span>
+          @if (activeTool() === tool.id) {
+            <span class="active-dot" aria-hidden="true"></span>
+          }
+        </button>
+      } @empty {
+        <p class="no-tools">No tools match that search.</p>
+      }
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="privacy-card">
+        <span class="privacy-icon">◈</span>
+        <div><strong>Private by design</strong><small>Everything stays on this device.</small></div>
+        <span class="privacy-status" aria-label="Offline"></span>
+      </div>
+      <div class="sidebar-footer"><span>DEVTOOLBOX</span><span>v0.1.0</span></div>
+    </div>
+  </aside>
+
+  <main class="main-area">
+    <header class="topbar">
+      <div class="breadcrumbs">
+        <span>Workspace</span><span class="crumb-separator">/</span>
+        <strong>{{ activeToolInfo()?.title ?? "Overview" }}</strong>
+      </div>
+      <div class="topbar-actions">
+        <span class="local-badge"><span></span> LOCAL ONLY</span>
+        <span class="topbar-divider"></span>
+        <button
+          class="theme-switch"
+          type="button"
+          role="switch"
+          [attr.aria-checked]="theme() === 'dark'"
+          [attr.aria-label]="theme() === 'dark' ? 'Dark mode' : 'Light mode'"
+          (click)="toggleTheme()"
+        >
+          <span class="theme-glyph" aria-hidden="true">{{ theme() === "dark" ? "☾" : "☀" }}</span>
+          <span class="theme-track" aria-hidden="true"><span></span></span>
+          <span class="theme-label">{{ theme() === "dark" ? "Dark" : "Light" }}</span>
+        </button>
+      </div>
+    </header>
+
+    @if (activeTool() === "overview") {
+      <section class="page-content overview-page">
+        <div class="welcome-row">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-line"></span> YOUR DEVELOPER WORKSPACE</div>
+            <h1>Small tools.<br /><span>Big momentum.</span></h1>
+            <p class="welcome-copy">
+              A focused set of everyday utilities, ready when you are. Fast, private, and always
+              on your machine.
+            </p>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="orbit orbit-one"></div>
+            <div class="orbit orbit-two"></div>
+            <div class="orbit orbit-three"></div>
+            <div class="hero-core"><span>&lt;</span><i>/</i><span>&gt;</span></div>
+            <span class="orbit-dot dot-one"></span><span class="orbit-dot dot-two"></span>
+            <span class="orbit-dot dot-three"></span>
+          </div>
+        </div>
+
+        <div class="section-heading">
+          <div><span class="section-kicker">GET THINGS DONE</span><h2>Quick access</h2></div>
+          <span class="tool-count">{{ tools.length }} TOOLS</span>
+        </div>
+
+        <div class="tool-grid">
+          @for (tool of tools; track tool.id; let index = $index) {
+            <button class="tool-card" type="button" (click)="selectTool(tool.id)">
+              <span class="card-topline"><span class="card-category">{{ tool.category }}</span><span class="card-arrow">↗</span></span>
+              <span class="card-icon" [class]="'card-icon icon-tone-' + index">{{ tool.symbol }}</span>
+              <span class="card-title">{{ tool.title }}</span>
+              <span class="card-description">{{ tool.description }}</span>
+              <span class="card-open">Open tool <span>→</span></span>
+            </button>
+          }
+        </div>
+
+        <div class="offline-banner">
+          <span class="offline-icon">◉</span>
+          <div><strong>Made for offline work</strong><p>Your data never leaves this app. No accounts, no tracking, no surprises.</p></div>
+          <span class="offline-check">✓</span>
+        </div>
+        <footer class="page-footer"><span>BUILT FOR THE EVERYDAY BUILD</span><span>LOCAL-FIRST · ALWAYS</span></footer>
+      </section>
+    } @else if (activeTool() === "json") {
+      <section class="page-content tool-page">
+        <div class="tool-heading">
+          <div class="tool-heading-icon json-heading-icon">{{ '{' }} {{ '}' }}</div>
+          <div><div class="eyebrow"><span class="eyebrow-line"></span> FORMATTERS</div><h1>JSON Formatter</h1><p>Make JSON easier to read, or trim it down for production.</p></div>
+        </div>
+        <div class="editor-toolbar">
+          <div class="mode-tabs" role="group" aria-label="JSON output mode">
+            <button type="button" [class.selected]="jsonMode() === 'pretty'" (click)="jsonMode.set('pretty')">Pretty print</button>
+            <button type="button" [class.selected]="jsonMode() === 'minify'" (click)="jsonMode.set('minify')">Minify</button>
+          </div>
+          <button class="btn btn-primary action-button" type="button" (click)="formatJson()"><span>✦</span> Format JSON</button>
+        </div>
+        <div class="editor-grid">
+          <section class="editor-panel">
+            <div class="panel-heading"><span><i class="panel-dot input-dot"></i> INPUT</span><button class="text-button" type="button" (click)="clearJson()">Clear</button></div>
+            <textarea
+              class="code-area"
+              aria-label="JSON input"
+              placeholder='Paste your JSON here...&#10;&#10;{&#10;  "hello": "world"&#10;}'
+              spellcheck="false"
+              [value]="jsonInput()"
+              (input)="jsonInput.set(jsonEditor.value)"
+              #jsonEditor
+            ></textarea>
+            <div class="panel-foot"><span>JSON</span><span>{{ jsonInput().length }} characters</span></div>
+          </section>
+          <section class="editor-panel output-panel">
+            <div class="panel-heading"><span><i class="panel-dot output-dot"></i> OUTPUT</span>
+              <button class="text-button" type="button" [disabled]="!jsonOutput()" (click)="copyJson()">{{ jsonCopied() ? "Copied!" : "Copy" }}</button>
+            </div>
+            <pre class="code-area output-area" aria-label="Formatted JSON output">{{ jsonOutput() || "Your formatted JSON will appear here..." }}</pre>
+            <div class="panel-foot"><span>{{ jsonMode() === "pretty" ? "FORMATTED JSON" : "MINIFIED JSON" }}</span><span>{{ jsonOutput().length }} characters</span></div>
+          </section>
+        </div>
+        @if (jsonError()) { <div class="alert tool-alert" role="alert"><span>!</span>{{ jsonError() }}</div> }
+        <div class="tool-hint"><span>i</span> Input is processed locally and never leaves this device.</div>
+      </section>
+    } @else if (activeTool() === "base64") {
+      <section class="page-content tool-page">
+        <div class="tool-heading">
+          <div class="tool-heading-icon base64-heading-icon">64</div>
+          <div><div class="eyebrow"><span class="eyebrow-line"></span> ENCODERS</div><h1>Base64 Encoder</h1><p>Encode text to Base64 or decode Base64 back to UTF-8 text.</p></div>
+        </div>
+        <div class="converter-toolbar">
+          <div class="mode-tabs" role="group" aria-label="Base64 operation">
+            <button type="button" [class.selected]="base64Mode() === 'encode'" (click)="setBase64Mode('encode')">Encode</button>
+            <button type="button" [class.selected]="base64Mode() === 'decode'" (click)="setBase64Mode('decode')">Decode</button>
+          </div>
+          <span class="encoding-note"><span>◈</span> UTF-8 supported</span>
+        </div>
+        <div class="editor-grid converter-grid">
+          <section class="editor-panel">
+            <div class="panel-heading"><span><i class="panel-dot input-dot"></i> {{ base64Mode() === "encode" ? "PLAIN TEXT" : "BASE64 INPUT" }}</span><button class="text-button" type="button" (click)="base64Input.set(''); base64Output.set(''); base64Error.set(''); base64Copied.set(false)">Clear</button></div>
+            <textarea
+              class="code-area"
+              aria-label="Base64 input"
+              [placeholder]="base64Mode() === 'encode' ? 'Type or paste text to encode...' : 'Paste a Base64 string to decode...'"
+              spellcheck="false"
+              [value]="base64Input()"
+              (input)="base64Input.set(base64Editor.value)"
+              #base64Editor
+            ></textarea>
+            <div class="panel-foot"><span>{{ base64Mode() === "encode" ? "UTF-8 TEXT" : "BASE64" }}</span><span>{{ base64Input().length }} characters</span></div>
+          </section>
+          <section class="editor-panel output-panel">
+            <div class="panel-heading"><span><i class="panel-dot output-dot"></i> {{ base64Mode() === "encode" ? "BASE64 OUTPUT" : "DECODED TEXT" }}</span>
+              <button class="text-button" type="button" [disabled]="!base64Output()" (click)="copyBase64()">{{ base64Copied() ? "Copied!" : "Copy" }}</button>
+            </div>
+            <pre class="code-area output-area" aria-label="Base64 output">{{ base64Output() || "Your result will appear here..." }}</pre>
+            <div class="panel-foot"><span>{{ base64Mode() === "encode" ? "BASE64" : "UTF-8 TEXT" }}</span><span>{{ base64Output().length }} characters</span></div>
+          </section>
+        </div>
+        <div class="converter-actions">
+          <button class="btn btn-primary action-button" type="button" (click)="runBase64()"><span>✦</span> {{ base64Mode() === "encode" ? "Encode to Base64" : "Decode Base64" }}</button>
+          <button class="btn swap-button" type="button" (click)="swapBase64Mode()"><span>⇄</span> Swap direction</button>
+        </div>
+        @if (base64Error()) { <div class="alert tool-alert" role="alert"><span>!</span>{{ base64Error() }}</div> }
+        <div class="tool-hint"><span>i</span> Base64 is an encoding, not encryption. Input is processed locally.</div>
+      </section>
+    } @else if (activeTool() === "number") {
+      <section class="page-content tool-page">
+        <div class="tool-heading">
+          <div class="tool-heading-icon number-heading-icon">01</div>
+          <div><div class="eyebrow"><span class="eyebrow-line"></span> CONVERTERS</div><h1>Number Base</h1><p>Enter a value in any field to convert it instantly across number systems.</p></div>
+        </div>
+        <div class="number-card">
+          <div class="number-card-head"><div><span class="section-kicker">LIVE CONVERSION</span><h2>Number systems</h2></div><span class="live-indicator"><i></i> REAL-TIME</span></div>
+          <div class="base-fields">
+            @for (base of bases; track base.key; let index = $index) {
+              <label class="base-field" [class.base-field-active]="baseValues()[base.key]">
+                <span class="base-label">                <span class="base-number">{{ base.radix }}</span>{{ base.label }}</span>
+                <input
+                  type="text"
+                  inputmode="text"
+                  autocomplete="off"
+                  spellcheck="false"
+                  [attr.aria-label]="base.label + ' number'"
+                  [placeholder]="base.placeholder"
+                  [value]="baseValues()[base.key]"
+                  (input)="updateBase(base.key, baseInput.value)"
+                  #baseInput
+                />
+                <span class="base-radix">BASE {{ base.radix }}</span>
+              </label>
+            }
+          </div>
+          @if (baseError()) { <div class="alert tool-alert base-alert" role="alert"><span>!</span>{{ baseError() }}</div> }
+          <div class="number-card-foot"><span>Supports signed integers of any size</span><button class="text-button" type="button" (click)="baseValues.set({ binary: '', octal: '', decimal: '', hexadecimal: '' }); baseError.set('')">Clear values</button></div>
+        </div>
+        <div class="number-tip"><span>i</span><div><strong>Hex prefix supported</strong><p>You can enter hexadecimal values with or without the <code>0x</code> prefix. Negative values are supported too.</p></div></div>
+        <div class="tool-hint"><span>i</span> All conversions happen locally in your browser.</div>
+      </section>
+    } @else if (selectedExtraTool(); as toolId) {
+      <app-additional-tools [toolId]="toolId" />
+    }
+  </main>
+</div>
