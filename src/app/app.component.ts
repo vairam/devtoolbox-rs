@@ -64,6 +64,10 @@ function isExtraTool(id: ToolId): id is ExtraToolId {
   return EXTRA_TOOL_IDS.has(id);
 }
 
+function isWindowsHost(): boolean {
+  return typeof navigator !== "undefined" && /windows/i.test(navigator.userAgent);
+}
+
 const BASES: { key: BaseKey; label: string; radix: number; placeholder: string }[] = [
   { key: "binary", label: "Binary", radix: 2, placeholder: "e.g. 11111111" },
   { key: "octal", label: "Octal", radix: 8, placeholder: "e.g. 377" },
@@ -77,7 +81,7 @@ const BASES: { key: BaseKey; label: string; radix: number; placeholder: string }
   templateUrl: "./app.component.html",
 })
 export class AppComponent {
-  readonly tools = TOOLS;
+  readonly tools = TOOLS.filter((tool) => tool.id !== "windows-cleaner" || isWindowsHost());
   readonly bases = BASES;
   readonly theme = signal<Theme>(this.loadTheme());
   readonly activeTool = signal<ToolId>("overview");

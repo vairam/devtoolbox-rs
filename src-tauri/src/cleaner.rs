@@ -389,7 +389,7 @@ fn scan_recycle_metadata(
     }
 }
 
-#[cfg(not(any(target_os = "windows", target_os = "macos")))]
+#[cfg(not(target_os = "windows"))]
 fn scan_recycle_metadata(
     _root: &ApprovedRoot,
     _result: &mut ScanResult,
